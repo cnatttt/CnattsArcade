@@ -20,6 +20,16 @@ const SITE = {
 
 const GAMES = [
   {
+    id: "coach",
+    title: "Tempo Chess Coach",
+    folder: "coach",
+    thumbnail: "assets/thumb_coach.png",
+    tag: "Learn Chess",
+    description: "Learn 40 openings and defenses, solve puzzles, beat 6 bots, then get every move graded from brilliant to blunder.",
+    players: "1", isNew: true, cats: ["Strategy", "Chill"],
+    accent: "#c58a56"
+  },
+  {
     id: "golf",
     title: "Putt Park",
     folder: "golf",

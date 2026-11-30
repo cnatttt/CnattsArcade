@@ -15,6 +15,7 @@ A menu page for all my games. Each game lives in its own folder:
 | `tag/`     | 2 Player Tag (arenas in `tag/js/arenas.js`), online + ranked |
 | `soccer/`  | Rocket Soccer (car soccer, CPU / 2P / online) |
 | `snake/`   | Snake Arena (io-style, bots / online rooms) |
+| `coach/`  | Tempo Chess Coach (openings, puzzles, bots, game review; all in `coach/index.html`) |
 | `ski/`     | Powder Peak (3D ski + snowboard: park, freeride, superpipe, big air, ranked heats vs CPUs or players) |
 
 ## Updating a game

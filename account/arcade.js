@@ -59,7 +59,7 @@
     { id: 'golf_rainbow', game: 'golf', slot: 'ball', name: 'Rainbow Trail', price: 900, col: '#f472b6', fx: 'rainbow' },
     { id: 'golf_owner', game: 'golf', slot: 'ball', name: 'Owner Crown Ball', admin: true, col: '#fde047', fx: 'crown' },
   ];
-  const GAME_NAMES = { tag: '2 Player Tag', kart: 'Turbo Karts', ski: 'Powder Peak', snake: 'Snake Arena', soccer: 'Rocket Soccer', party: 'Party Clash', horde: 'Nightfall Horde', siege: 'Nightfall Siege', dungeon: 'Nightfall Depths', fishing: 'Fishing Simulator', chess: 'Nightfall Chess', golf: 'Putt Park' };
+  const GAME_NAMES = { tag: '2 Player Tag', kart: 'Turbo Karts', ski: 'Powder Peak', snake: 'Snake Arena', soccer: 'Rocket Soccer', party: 'Party Clash', horde: 'Nightfall Horde', siege: 'Nightfall Siege', dungeon: 'Nightfall Depths', fishing: 'Fishing Simulator', chess: 'Nightfall Chess', golf: 'Putt Park', coach: 'Tempo Chess Coach' };
 
   // ---------------------------------------------------------------- coins per game event
   const REWARD = {
@@ -75,6 +75,7 @@
     fishing: { catch: v => [1, 2, 4, 8, 15][v.rarity || 0] || 1 },
     chess: { game: v => v.won ? 40 : 10 },
     golf: { round: v => v.won ? 40 : 15, ace: () => 25 },
+    coach: { game: v => v.won ? 20 + 10 * (v.level || 0) : 5, puzzle: () => 4, line: () => 8 },
   };
 
   // ---------------------------------------------------------------- daily challenge
@@ -97,6 +98,9 @@
     { game: 'dungeon', type: 'run', text: 'Reach floor 4 in Nightfall Depths', ok: v => v.floor >= 4 },
     { game: 'fishing', type: 'catch', text: 'Catch 15 fish in Fishing Simulator', ok: () => true, count: 15 },
     { game: 'chess', type: 'game', text: 'Win a game of Nightfall Chess', ok: v => v.won },
+    { game: 'coach', type: 'game', text: 'Beat Marlow or a stronger bot in Tempo Chess Coach', ok: v => v.won && v.level >= 2 },
+    { game: 'coach', type: 'puzzle', text: 'Solve 5 puzzles in Tempo Chess Coach', ok: () => true, count: 5 },
+    { game: 'coach', type: 'line', text: 'Master 2 opening lines in Tempo Chess Coach', ok: () => true, count: 2 },
   ];
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const prevDay = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); };
