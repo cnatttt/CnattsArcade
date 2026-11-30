@@ -98,9 +98,6 @@
     { game: 'dungeon', type: 'run', text: 'Reach floor 4 in Nightfall Depths', ok: v => v.floor >= 4 },
     { game: 'fishing', type: 'catch', text: 'Catch 15 fish in Fishing Simulator', ok: () => true, count: 15 },
     { game: 'chess', type: 'game', text: 'Win a game of Nightfall Chess', ok: v => v.won },
-    { game: 'coach', type: 'game', text: 'Beat Marlow or a stronger bot in Tempo Chess Coach', ok: v => v.won && v.level >= 2 },
-    { game: 'coach', type: 'puzzle', text: 'Solve 5 puzzles in Tempo Chess Coach', ok: () => true, count: 5 },
-    { game: 'coach', type: 'line', text: 'Master 2 opening lines in Tempo Chess Coach', ok: () => true, count: 2 },
   ];
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const prevDay = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); };

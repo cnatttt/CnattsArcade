@@ -1594,7 +1594,7 @@ $('#sheet').addEventListener('click',e=>{
   const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;
   if(s==='close'){$('#sheet').classList.remove('on');return;}
   if(s==='sync'){const A=ACCT();if(A&&A.sync){A.sync().then(ch=>{if(ch&&ch.includes(KEY))location.reload();else{renderSettings();toast('Progress synced');}});renderSettings();}return;}
-  if(s==='out'){const A=ACCT();if(A)A.signOut().then(()=>{renderSettings();toast('Signed out');});return;}
+  if(s==='out'){const A=ACCT();if(A)A.signOut().then(()=>{try{localStorage.removeItem(OKKEY);}catch(e){}location.reload();});return;}
   if(s==='inst')return;
   if(s==='board')S.board=b.dataset.v;
   if(s==='tog')S[b.dataset.k]=!S[b.dataset.k];
@@ -1636,6 +1636,50 @@ window.__cheats=[
   {name:'Solve every puzzle',icon:'🧩',run(){PUZZLES.forEach(p=>{S.puzzles[p.id]=1;});save();route();}},
   {name:'Beat every bot',icon:'👑',run(){BOTS.forEach(b=>{S.beat[b.lv]=1;});save();route();}}
 ];
+
+/* ---------- admin-only lock (arcade build) ---------- */
+// Only the arcade admin account may use Tempo. Shown over the whole app until the
+// signed-in account is confirmed as admin. A device that was confirmed before can
+// open it offline (the installed phone app), since accounts can't be checked offline.
+const OKKEY='tempo_admin_ok';
+function lockHTML(msg){
+  const A=ACCT(),signedOther=A&&A.user&&!A.isOwnerMe();
+  return `<div style="width:min(420px,100%);display:flex;flex-direction:column;gap:14px;text-align:center;align-items:center">
+   <span class="logo" style="width:64px;height:64px;border-radius:18px;background:linear-gradient(145deg,#c58a56,#7a4a28);display:grid;place-items:center;box-shadow:0 12px 30px -10px rgba(197,138,86,.8)"><svg viewBox="0 0 45 45" style="width:46px;height:46px"><use href="#P2" style="color:#fff7ec;--st:#3a2414;--dt:#3a2414"/></svg></span>
+   <h1 style="font-size:28px">Tempo is private</h1>
+   <p class="sub" style="margin:0">${signedOther?`You're signed in as <b style="color:var(--ink)">${esc(A.user.username||'player')}</b>. Only the arcade admin can open this game.`:'Only the arcade admin can open this game. Sign in to continue.'}</p>
+   ${msg?`<p class="note" style="margin:0;color:var(--miss)">${esc(msg)}</p>`:''}
+   ${!A?'':signedOther?`<button class="btn" id="lockOut" style="width:100%">Sign out</button>`:`<form id="lockForm" style="display:flex;flex-direction:column;gap:8px;width:100%"><input class="search" name="u" autocomplete="username" placeholder="Username" aria-label="Username"><input class="search" name="p" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><p id="lockErr" class="note" style="margin:0;color:var(--miss)"></p><button class="btn pri" type="submit">Sign in</button></form>`}
+   <a class="note" href="https://2playertag.com/" target="_top" style="color:var(--mut)">Back to the arcade</a></div>`;
+}
+function setupLock(){
+  if(!window.Account)return; // the standalone build has no accounts
+  const L=document.createElement('div');L.id='lock';
+  L.style.cssText='position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;background:radial-gradient(700px 500px at 20% 0%,rgba(176,108,52,.3),transparent 60%),#0e0c0a';
+  L.innerHTML='<p class="note">Checking your account…</p>';document.body.appendChild(L);
+  const A=window.Account;let done=false;
+  const unlock=()=>{if(done)return;done=true;L.remove();};
+  const check=msg=>{
+    if(done)return;
+    if(A.user&&A.isOwnerMe&&A.isOwnerMe()){try{localStorage.setItem(OKKEY,A.user.id);}catch(e){}unlock();return;}
+    let ok=null;try{ok=localStorage.getItem(OKKEY);}catch(e){}
+    if(!navigator.onLine&&ok){unlock();return;}
+    if(A.user)try{localStorage.removeItem(OKKEY);}catch(e){}
+    L.innerHTML=lockHTML(msg);
+  };
+  L.addEventListener('submit',async e=>{
+    if(e.target.id!=='lockForm')return;e.preventDefault();const f=e.target,err=L.querySelector('#lockErr');
+    try{if(err)err.textContent='Signing in…';if(A.init&&!A.ready)await A.init();await A.signIn(f.u.value,f.p.value);
+      if(A.isOwnerMe()){let cloud={};try{cloud=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(x){}Object.assign(S,mergeProgress(S,cloud));save();applySettings();route();}
+      check();
+    }catch(x){if(err)err.textContent=x.message||String(x);}
+  });
+  L.addEventListener('click',e=>{if(e.target.id==='lockOut')A.signOut().then(()=>check());});
+  if(A.on)A.on(()=>{if(A.ready&&!A.syncing)check();});
+  Promise.resolve(A.init?A.init():null).catch(()=>{}).then(()=>check());
+  setTimeout(()=>{if(!done&&!A.ready)check('Could not reach the account server. Check your connection.');},9000);
+}
+setupLock();
 
 /* ---------- boot ---------- */
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}

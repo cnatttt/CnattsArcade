@@ -27,6 +27,7 @@ const GAMES = [
     tag: "Learn Chess",
     description: "Learn 40 openings and defenses, solve puzzles, beat 6 bots, then get every move graded from brilliant to blunder.",
     players: "1", isNew: true, cats: ["Strategy", "Chill"],
+    hidden: true,                        // admin only: only the cnatt account sees and can open it
     accent: "#c58a56"
   },
   {
