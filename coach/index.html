@@ -8,8 +8,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tempo">
-<link rel="icon" href="../assets/favicon.png">
-<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="icon" href="icon-192.png">
 <title>Tempo Chess Coach</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,6 +51,7 @@ nav.tabs a:hover{color:var(--ink)}
 nav.tabs a.on{background:var(--card2);color:var(--ink)}
 nav.tabs a.on svg{color:var(--acc2)}
 nav.tabs a:focus-visible,.iconbtn:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.iconbtn[hidden]{display:none}
 .iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none;transition:transform .15s,background .2s}
 .iconbtn svg{width:20px;height:20px}
 .iconbtn:active{transform:scale(.93)}
@@ -224,7 +226,7 @@ details.tip[open] summary::after{transform:rotate(45deg)}
 @media (min-width:901px){.sheet{align-items:center}.sheet>div{border-radius:24px}}
 @media (max-width:900px){
  .top{padding:calc(8px + var(--safeT)) 12px 8px;backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(14,12,10,.97)}
- #sndBtn{margin-left:auto}.app.lists .stage{display:none}
+ .brand{margin-right:auto}.app.lists .stage{display:none}
  .brand{font-size:18px}.brand small{display:none}.brand .logo{width:30px;height:30px}
  .app{grid-template-columns:minmax(0,1fr);padding:8px 6px calc(92px + var(--safeB));gap:12px}
  .stage{position:static;gap:6px}
@@ -265,6 +267,7 @@ details.tip[open] summary::after{transform:rotate(45deg)}
   <a href="#goals" data-v="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/></svg>Challenges</a>
   <a href="#tips" data-v="tips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Tips</a>
  </nav>
+ <button class="iconbtn" id="instBtn" hidden aria-label="Install Tempo as an app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button>
  <button class="iconbtn" id="sndBtn" aria-label="Sound on or off"></button>
  <button class="iconbtn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -808,6 +811,16 @@ const S={lines:{},puzzles:{},games:[],rush:0,beat:{},brilliant:0,cleanWin:0,best
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('tempo-coach-v1')||'{}'));}catch(e){}
 const ARC=(t,d)=>{try{if(window.Arcade)Arcade.event('coach',t,d||{});}catch(e){}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}
+const ACCT=()=>window.Account&&window.Account.configured!==false&&window.Account.signIn?window.Account:null;
+function mergeProgress(a,b){ // keep the best of two saves (this device + account)
+  const out=Object.assign({},b,a);
+  out.lines={};for(const k of new Set([...Object.keys(a.lines||{}),...Object.keys(b.lines||{})])){const x=(a.lines||{})[k]||{},y=(b.lines||{})[k]||{};out.lines[k]={s:x.s||y.s?1:0,m:x.m||y.m?1:0};}
+  out.puzzles=Object.assign({},b.puzzles,a.puzzles);out.beat=Object.assign({},b.beat,a.beat);
+  for(const k of ['rush','bestAcc','reviews','brilliant','cleanWin'])out[k]=Math.max(a[k]||0,b[k]||0);
+  const seen=new Set();out.games=[...(a.games||[]),...(b.games||[])].filter(g=>g&&!seen.has(g.id)&&seen.add(g.id)).sort((x,y)=>y.id-x.id).slice(0,20);
+  return out;
+}
 const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1900);};
 const HINT='#5c86ff',BEST='#6aab45';
 
@@ -1549,7 +1562,30 @@ function renderSettings(){
   ${tg('haptic','Vibration','Little buzzes on moves (Android phones)')}
   ${tg('coords','Board coordinates','Show a–h and 1–8 on the board')}
   <div><p class="grp" style="margin:0 0 8px">Piece animation</p><div class="seg">${[[0,'Off'],[120,'Fast'],[220,'Smooth']].map(([v,n])=>`<button data-s="anim" data-v="${v}" class="${S.anim===v?'on':''}">${n}</button>`).join('')}</div></div>
+  ${progressHTML()}
   <button class="btn pri wide" data-s="close">Done</button>`;
+}
+function progressHTML(){
+  const A=ACCT(),n=Object.values(S.lines).filter(x=>x.m).length,pz=Object.keys(S.puzzles).length;
+  const sum=`<p class="note" style="margin:4px 0 0">${n} lines mastered · ${pz} puzzles solved · ${S.games.length} games saved</p>`;
+  if(!A)return `<div class="card"><b>Your progress</b>${sum}<p class="note" style="margin:6px 0 0">Saved in this browser. For the phone app with account backup, open 2playertag.com/coach on your phone.</p></div>`;
+  if(A.user)return `<div class="card"><b>Saved to your account</b>${sum}<p class="note" style="margin:6px 0 0">Signed in as <b style="color:var(--ink)">${esc(A.user.username||'player')}</b>. Your progress follows you to every device you sign in on.${A.error?' <span style="color:var(--miss)">'+esc(A.error)+'</span>':''}</p><div class="row" style="margin-top:10px"><button class="btn sm" data-s="sync">${A.syncing?'Syncing…':'Sync now'}</button><button class="btn sm" data-s="out">Sign out</button></div></div>`;
+  return `<div class="card"><b>Keep your progress</b>${sum}<p class="note" style="margin:6px 0 10px">Sign in with your arcade account so your progress is backed up and shows up on your phone and computer.</p>
+   <form id="acctForm" style="display:flex;flex-direction:column;gap:8px"><input class="search" name="u" autocomplete="username" placeholder="Username" aria-label="Username"><input class="search" name="p" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
+   <p id="acctErr" class="note" style="margin:0;color:var(--miss)"></p><button class="btn pri" type="submit">Sign in</button></form>
+   <p class="note" style="margin:8px 0 0">No account yet? Create one on the arcade home page at 2playertag.com.</p></div>`;
+}
+async function acctSignIn(u,p){
+  const A=ACCT();if(!A)return;const before=JSON.parse(JSON.stringify(S));const err=$('#acctErr');
+  try{
+    if(err)err.textContent='Signing in…';
+    if(A.init)await A.init();
+    await A.signIn(u,p);
+    let cloud={};try{cloud=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+    Object.assign(S,mergeProgress(before,cloud));save();
+    try{if(A.flush)await A.flush();}catch(e){}
+    applySettings();renderSettings();toast('Signed in. Progress saved to your account');route();
+  }catch(e){if(err)err.textContent=e.message||String(e);}
 }
 $('#setBtn').addEventListener('click',()=>{renderSettings();$('#sheet').classList.add('on');sfx('tick');});
 $('#sndBtn').addEventListener('click',()=>{S.sound=!S.sound;save();applySettings();if(S.sound){ac();sfx('tick');}toast(S.sound?'Sound on':'Sound off');});
@@ -1557,12 +1593,39 @@ $('#sheet').addEventListener('click',e=>{
   if(e.target.id==='sheet'){$('#sheet').classList.remove('on');return;}
   const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;
   if(s==='close'){$('#sheet').classList.remove('on');return;}
+  if(s==='sync'){const A=ACCT();if(A&&A.sync){A.sync().then(ch=>{if(ch&&ch.includes(KEY))location.reload();else{renderSettings();toast('Progress synced');}});renderSettings();}return;}
+  if(s==='out'){const A=ACCT();if(A)A.signOut().then(()=>{renderSettings();toast('Signed out');});return;}
+  if(s==='inst')return;
   if(s==='board')S.board=b.dataset.v;
   if(s==='tog')S[b.dataset.k]=!S[b.dataset.k];
   if(s==='anim')S.anim=+b.dataset.v;
   save();applySettings();renderSettings();sfx('tick');
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').classList.remove('on');});
+$('#sheet').addEventListener('submit',e=>{if(e.target.id!=='acctForm')return;e.preventDefault();const f=e.target;acctSignIn(f.u.value,f.p.value);});
+
+/* ---------- install as a phone / desktop app ---------- */
+const inFrame=(()=>{try{return window.top!==window.self;}catch(e){return true;}})();
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let installEvt=null;
+const instBtn=$('#instBtn');
+function showInst(){instBtn.hidden=standalone();}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;showInst();});
+window.addEventListener('appinstalled',()=>{installEvt=null;instBtn.hidden=true;toast('Tempo is on your home screen');});
+showInst();
+instBtn.addEventListener('click',()=>{
+  sfx('tick');
+  if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;});return;}
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const site='https://2playertag.com/coach/';
+  const steps=inFrame||!/2playertag\.com$/.test(location.hostname)&&location.protocol!=='file:'
+    ?`<p>Open <b>2playertag.com/coach</b> on your phone, then add it to your home screen from there.</p><a class="btn pri wide" href="${site}" target="_blank" rel="noopener">Open 2playertag.com/coach</a>`
+    :ios?`<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px"><li>Tap the <b>Share</b> button in Safari (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Tempo opens full screen, like a normal app.</li></ol>`
+    :`<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px"><li>Open your browser menu (⋮).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>`;
+  $('#sheetIn').innerHTML=`<div class="row"><h2 class="h grow">Get Tempo on your phone</h2><button class="iconbtn" data-s="close" aria-label="Close">✕</button></div>${steps}
+  <p class="note" style="margin:0">It works offline once installed. Sign in to your arcade account in Settings so your progress follows you.</p><button class="btn wide" data-s="close">Got it</button>`;
+  $('#sheet').classList.add('on');
+});
 applySettings();
 
 /* ---------- owner cheats (arcade admin only, see account/cheats.js) ---------- */
@@ -1575,7 +1638,7 @@ window.__cheats=[
 ];
 
 /* ---------- boot ---------- */
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 route();
 }
 
